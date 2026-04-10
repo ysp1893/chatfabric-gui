@@ -1,0 +1,63 @@
+<div class="composer glass-panel">
+  <div class="composer__selected-gif" *ngIf="selectedGif() as gif">
+    <img [src]="gif.previewUrl || gif.url" [alt]="gif.title" />
+    <div>
+      <strong>{{ gif.title }}</strong>
+      <p>GIF ready to send</p>
+    </div>
+    <button mat-icon-button type="button" (click)="clearGif()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="composer__toolbar">
+    <button mat-icon-button type="button" [matMenuTriggerFor]="emojiMenu">
+      <mat-icon>mood</mat-icon>
+    </button>
+    <button mat-icon-button type="button" [matMenuTriggerFor]="gifMenu">
+      <mat-icon>gif_box</mat-icon>
+    </button>
+    <span class="composer__hint">Enter to send, Shift+Enter for a new line</span>
+  </div>
+
+  <div class="composer__row">
+    <textarea
+      matInput
+      rows="1"
+      [formControl]="form.controls.text"
+      class="composer__input"
+      placeholder="Write an encrypted message..."
+      (keydown.enter)="handleEnter($event)"
+    ></textarea>
+
+    <button mat-flat-button type="button" class="send-button" (click)="submit()">
+      <mat-icon>send</mat-icon>
+      Send
+    </button>
+  </div>
+</div>
+
+<mat-menu #emojiMenu="matMenu" class="emoji-menu">
+  <button mat-menu-item type="button" *ngFor="let emoji of emojiOptions" (click)="appendEmoji(emoji)">
+    <span>{{ emoji }}</span>
+  </button>
+</mat-menu>
+
+<mat-menu #gifMenu="matMenu" class="gif-menu">
+  <div class="gif-panel" (click)="$event.stopPropagation()">
+    <label>Search GIFs</label>
+    <input [formControl]="form.controls.gifSearch" placeholder="celebrate, fire, hello..." />
+
+    <div class="gif-grid soft-scrollbar" *ngIf="!isLoadingGifs(); else gifLoading">
+      <button type="button" *ngFor="let gif of gifs()" (click)="selectGif(gif)">
+        <img [src]="gif.previewUrl || gif.url" [alt]="gif.title" />
+      </button>
+    </div>
+
+    <ng-template #gifLoading>
+      <div class="gif-loading">
+        <mat-spinner diameter="28"></mat-spinner>
+      </div>
+    </ng-template>
+  </div>
+</mat-menu>

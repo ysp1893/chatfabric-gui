@@ -1,0 +1,42 @@
+<section class="section">
+  <header class="section__header">
+    <div>
+      <h3>Recent chats</h3>
+      <p>Unread markers update live as messages arrive.</p>
+    </div>
+    <span class="material-symbols-rounded">chat</span>
+  </header>
+
+  <div class="section__list soft-scrollbar" *ngIf="!loading; else chatSkeleton">
+    <button
+      class="chat-card"
+      type="button"
+      *ngFor="let chat of chats; trackBy: trackByChatId"
+      [class.chat-card--active]="activeChatId === chat.id"
+      [class.chat-card--unread]="chat.unreadCount > 0"
+      (click)="selectChat.emit(chat.id)"
+    >
+      <div class="avatar">{{ chat.title[0] | uppercase }}</div>
+      <div class="meta">
+        <div class="meta__row">
+          <strong>{{ chat.title }}</strong>
+          <small>{{ chat.lastActivityAt || chat.createdAt | date: 'shortTime' }}</small>
+        </div>
+        <div class="meta__row">
+          <span>{{ chat.lastMessagePreview || chat.subtitle }}</span>
+          <div class="badge-container" *ngIf="chat.unreadCount > 0">
+            <span class="badge" [matBadge]="chat.unreadCount" matBadgeSize="small" matBadgeColor="warn" matBadgeOverlap="false"></span>
+          </div>
+        </div>
+      </div>
+    </button>
+
+    <div class="empty-state" *ngIf="!chats.length">No chats were returned by the chat list API yet.</div>
+  </div>
+
+  <ng-template #chatSkeleton>
+    <div class="section__list">
+      <div class="skeleton-card skeleton" *ngFor="let item of [1, 2, 3, 4]"></div>
+    </div>
+  </ng-template>
+</section>

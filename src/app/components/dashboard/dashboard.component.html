@@ -1,0 +1,109 @@
+<section class="dashboard" *ngIf="currentUser as user">
+  <ng-container *ngIf="vm$ | async as vm">
+    <aside class="sidebar glass-panel" [class.sidebar--hidden]="!sidebarOpen()">
+      <header class="sidebar__header">
+        <div>
+          <p class="eyebrow">Secure workspace</p>
+          <h1>ChatFabric</h1>
+        </div>
+        <button mat-icon-button type="button" class="mobile-toggle" (click)="sidebarOpen.set(false)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <section class="profile glass-panel">
+        <div class="profile__avatar">{{ user.username[0] | uppercase }}</div>
+        <div>
+          <strong>{{ user.username }}</strong>
+          <p>Realtime chat + presence</p>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <button mat-stroked-button type="button" (click)="toggleTheme()">
+          <mat-icon>{{ vm.theme === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          {{ vm.theme === 'dark' ? 'Light mode' : 'Dark mode' }}
+        </button>
+        <button mat-stroked-button type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Logout
+        </button>
+      </div>
+
+      <div class="connection" [class.connection--live]="vm.connectionState === 'CONNECTED'">
+        <span class="material-symbols-rounded">hub</span>
+        {{ vm.connectionState === 'CONNECTED' ? 'Realtime connected' : 'Reconnecting to /ws' }}
+      </div>
+
+      <div class="warning" *ngIf="vm.warning">
+        <span class="material-symbols-rounded">warning</span>
+        {{ vm.warning }}
+      </div>
+
+      <div class="section-toggle">
+        <button
+          type="button"
+          mat-stroked-button
+          [class.active]="expandedSection() === 'people'"
+          (click)="toggleSection('people')"
+        >
+          <mat-icon>people</mat-icon>
+          People
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          [class.active]="expandedSection() === 'chats'"
+          (click)="toggleSection('chats')"
+        >
+          <mat-icon>mail</mat-icon>
+          Chats
+        </button>
+      </div>
+
+      <app-user-list
+        *ngIf="expandedSection() === 'people'"
+        [users]="vm.users"
+        [chats]="vm.chats"
+        [presence]="vm.presence"
+        (selectUser)="openUser($event)"
+      ></app-user-list>
+
+      <app-chat-list
+        *ngIf="expandedSection() === 'chats'"
+        [chats]="vm.chats"
+        [activeChatId]="vm.activeChatId"
+        [loading]="vm.chatLoading"
+        (selectChat)="openChat($event)"
+      ></app-chat-list>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace__header glass-panel">
+        <button mat-icon-button type="button" class="mobile-toggle" (click)="sidebarOpen.set(true)">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <div>
+          <p class="eyebrow">Encrypted messaging</p>
+          <h2>{{ vm.activeChat?.title || 'Secure conversations' }}</h2>
+        </div>
+        <div class="workspace__badge">
+          <span class="material-symbols-rounded">bolt</span>
+          {{ vm.connectionState }}
+        </div>
+      </header>
+
+      <app-chat-window
+        [chat]="vm.activeChat"
+        [messages]="vm.messages"
+        [currentUserId]="user.userId"
+        [loading]="vm.messageLoading"
+        [isComposing]="vm.composing"
+        [connectionState]="vm.connectionState"
+        (sendMessage)="sendMessage(vm.activeChatId, $event)"
+        (typingChange)="setTyping(vm.activeChatId, $event)"
+        (addReaction)="react(vm.activeChatId, $event)"
+      ></app-chat-window>
+    </main>
+  </ng-container>
+</section>

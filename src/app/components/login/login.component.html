@@ -1,0 +1,135 @@
+<section class="login-shell">
+  <div class="login-shell__hero">
+    <div class="orb orb--indigo"></div>
+    <div class="orb orb--green"></div>
+    <div class="hero-card glass-panel">
+      <div class="hero-card__eyebrow">
+        <span class="material-symbols-rounded">auto_awesome</span>
+        Realtime encrypted messaging
+      </div>
+      <h1>ChatFabric</h1>
+      <p>
+        A premium Angular chat workspace with secure STOMP messaging, live presence, emoji, GIFs,
+        reactions, and mobile-first collaboration.
+      </p>
+
+      <div class="feature-grid">
+        <article>
+          <span class="material-symbols-rounded">lock</span>
+          <strong>JWT + E2EE ready</strong>
+          <small>Secure REST and WebSocket traffic with browser-side encryption.</small>
+        </article>
+        <article>
+          <span class="material-symbols-rounded">bolt</span>
+          <strong>Realtime feel</strong>
+          <small>Presence, unread badges, browser notifications, and fast reconnects.</small>
+        </article>
+        <article>
+          <span class="material-symbols-rounded">devices</span>
+          <strong>Responsive UI</strong>
+          <small>Glassmorphism dashboard tuned for desktop and full-screen mobile chat.</small>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <form class="login-card glass-panel" [formGroup]="isRegisterMode() ? registerForm : loginForm" (ngSubmit)="submit()">
+    <div class="login-card__header">
+      <div>
+        <span class="pill">Spring Boot + Angular</span>
+        <h2>{{ isRegisterMode() ? 'Create account' : 'Welcome back' }}</h2>
+      </div>
+      <span class="material-symbols-rounded brand-mark">forum</span>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Username</mat-label>
+      <input 
+        matInput 
+        [formControl]="isRegisterMode() ? registerForm.controls.username : loginForm.controls.username" 
+        placeholder="alice" 
+        autocomplete="username" 
+      />
+      <mat-icon matSuffix>alternate_email</mat-icon>
+      <mat-error *ngIf="(isRegisterMode() ? registerForm.controls.username : loginForm.controls.username).invalid">
+        Enter a valid username (min 3 characters).
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input
+        matInput
+        [formControl]="isRegisterMode() ? registerForm.controls.password : loginForm.controls.password"
+        [type]="showPassword() ? 'text' : 'password'"
+        placeholder="password123"
+        [autocomplete]="isRegisterMode() ? 'new-password' : 'current-password'"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePasswordVisibility()"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+      >
+        <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      <mat-error *ngIf="(isRegisterMode() ? registerForm.controls.password : loginForm.controls.password).hasError('required')">
+        Password is required.
+      </mat-error>
+      <mat-error *ngIf="(isRegisterMode() ? registerForm.controls.password : loginForm.controls.password).hasError('minlength')">
+        {{ isRegisterMode() ? 'Minimum 6 characters.' : 'Minimum 8 characters.' }}
+      </mat-error>
+      <mat-error *ngIf="isRegisterMode() && registerForm.controls.password.hasError('maxlength')">
+        Maximum 100 characters.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" *ngIf="isRegisterMode()">
+      <mat-label>Confirm Password</mat-label>
+      <input
+        matInput
+        formControlName="confirmPassword"
+        [type]="showConfirmPassword() ? 'text' : 'password'"
+        placeholder="password123"
+        autocomplete="new-password"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="toggleConfirmPasswordVisibility()"
+        [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+      >
+        <mat-icon>{{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      <mat-error *ngIf="registerForm.controls.confirmPassword.hasError('required')">
+        Confirm your password.
+      </mat-error>
+      <mat-error *ngIf="registerForm.hasError('passwordMismatch') && registerForm.controls.confirmPassword.dirty">
+        Passwords do not match.
+      </mat-error>
+    </mat-form-field>
+
+    <div class="error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+
+    <button mat-flat-button type="submit" class="submit-button" [disabled]="isSubmitting()">
+      <mat-spinner *ngIf="isSubmitting()" diameter="20"></mat-spinner>
+      <span *ngIf="!isSubmitting()">{{ isRegisterMode() ? 'Create Account' : 'Enter Workspace' }}</span>
+    </button>
+
+    <div class="toggle-mode">
+      <span>{{ isRegisterMode() ? 'Already have an account?' : "Don't have an account?" }}</span>
+      <button type="button" class="toggle-button" (click)="toggleMode()">
+        {{ isRegisterMode() ? 'Sign in' : 'Sign up' }}
+      </button>
+    </div>
+
+    <p class="hint">
+      {{ isRegisterMode() 
+        ? 'Account created! Now sign in with your new credentials.' 
+        : 'Use your credentials to access ChatFabric. JWTs are kept in session storage for this browser session.' 
+      }}
+    </p>
+  </form>
+</section>

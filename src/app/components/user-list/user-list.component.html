@@ -1,0 +1,48 @@
+<section class="section">
+  <header class="section__header">
+    <div>
+      <h3>People</h3>
+      <p>Tap a teammate to open or auto-create a private chat.</p>
+      <p class="section__meta">{{ users.length }} available</p>
+    </div>
+    <span class="material-symbols-rounded">group</span>
+  </header>
+
+  <div class="user-grid soft-scrollbar">
+    <button
+      class="user-card"
+      type="button"
+      *ngFor="let user of users; trackBy: trackByUserId"
+      [class.user-card--unread]="getUnreadCount(user.id) > 0"
+      (click)="selectUser.emit(user)"
+    >
+      <div class="user-card__avatar">{{ user.username[0] | uppercase }}</div>
+      <div class="user-card__meta">
+        <strong>{{ user.username }}</strong>
+        <span class="status">
+          <i
+            class="status-dot"
+            [class.online]="presence[user.id] === 'ONLINE'"
+            [class.offline]="presence[user.id] !== 'ONLINE'"
+          ></i>
+          {{ presence[user.id] === 'ONLINE' ? 'Online' : 'Offline' }}
+        </span>
+      </div>
+      <div class="user-card__actions">
+        <span class="chip">{{ hasChat(user.id) ? 'Open' : 'New' }}</span>
+        <span
+          *ngIf="getUnreadCount(user.id) > 0"
+          class="unread-badge"
+          [matBadge]="getUnreadCount(user.id)"
+          matBadgeSize="small"
+          matBadgeColor="warn"
+          matBadgeOverlap="false"
+        ></span>
+      </div>
+    </button>
+
+    <div class="empty-state" *ngIf="!users.length">
+      No other users were returned by `GET /api/users`.
+    </div>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<section class="window glass-panel" *ngIf="chat; else emptyState">
+  <header class="window__header">
+    <div class="window__title">
+      <div class="avatar">{{ chat.title[0] | uppercase }}</div>
+      <div>
+        <h2>{{ chat.title }}</h2>
+        <p>
+          <i class="status-dot" [class.online]="chat.online" [class.offline]="!chat.online"></i>
+          {{ connectionState === 'CONNECTED' ? (chat.online ? 'Online now' : 'Offline') : 'Reconnecting...' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="window__actions">
+      <span class="secure-pill">
+        <mat-icon>encrypted</mat-icon>
+        E2EE
+      </span>
+    </div>
+  </header>
+
+  <div class="window__messages soft-scrollbar" #scrollViewport *ngIf="!loading; else messageSkeleton">
+    <article
+      class="bubble"
+      *ngFor="let message of messages"
+      [class.bubble--self]="isOwnMessage(message)"
+      [class.bubble--error]="message.localStatus === 'FAILED'"
+    >
+      <div class="bubble__author" *ngIf="!isOwnMessage(message)">{{ message.senderUsername }}</div>
+      <div class="bubble__content">
+        <p *ngIf="message.body.text">{{ message.body.text }}</p>
+        <img *ngIf="message.body.gif" [src]="message.body.gif.url" [alt]="message.body.gif.title" />
+      </div>
+
+      <div class="bubble__footer">
+        <span>{{ message.timestamp | date: 'shortTime' }}</span>
+        <span>{{ message.isEncrypted ? 'Encrypted' : 'Legacy plaintext' }}</span>
+        <span *ngIf="message.signatureVerified !== null">
+          {{ message.signatureVerified ? 'Signature verified' : 'Signature unknown' }}
+        </span>
+        <span>{{ message.localStatus }}</span>
+      </div>
+
+      <div class="bubble__reactions" *ngIf="message.reactions.length">
+        <button mat-stroked-button type="button" *ngFor="let reaction of message.reactions">
+          {{ reaction.emoji }} {{ reaction.count }}
+        </button>
+      </div>
+
+      <button class="reaction-trigger" type="button" [matMenuTriggerFor]="reactionMenu">
+        <mat-icon>add_reaction</mat-icon>
+      </button>
+
+      <mat-menu #reactionMenu="matMenu">
+        <button
+          mat-menu-item
+          type="button"
+          *ngFor="let emoji of ['👍', '❤️', '😂']"
+          (click)="addReaction.emit({ messageId: reactionTarget(message), emoji })"
+        >
+          {{ emoji }}
+        </button>
+      </mat-menu>
+    </article>
+
+    <div class="typing-indicator" *ngIf="isComposing">
+      <span></span><span></span><span></span>
+      <strong>Typing securely…</strong>
+    </div>
+  </div>
+
+  <ng-template #messageSkeleton>
+    <div class="window__messages">
+      <div class="skeleton bubble-skeleton" *ngFor="let item of [1, 2, 3, 4]"></div>
+    </div>
+  </ng-template>
+
+  <app-message-input
+    (sendMessage)="sendMessage.emit($event)"
+    (typingChange)="typingChange.emit($event)"
+  ></app-message-input>
+</section>
+
+<ng-template #emptyState>
+  <section class="window window--empty glass-panel">
+    <div class="empty-state">
+      <span class="material-symbols-rounded">forum</span>
+      <h2>Pick a conversation</h2>
+      <p>Select a user to auto-create a secure private chat, then send messages, emoji, GIFs, and reactions.</p>
+    </div>
+  </section>
+</ng-template>
